@@ -1,0 +1,63 @@
+# Ignore everything by default. Whitelist authored skills explicitly.
+*
+
+# Keep the repo rules themselves tracked.
+!.gitignore
+
+# Authored skills.
+!archon-operator/
+!archon-operator/**
+!thread-reaper/
+!thread-reaper/**
+
+# Local OS metadata.
+**/.DS_Store
+
+# Sensitive local configuration and credentials.
+**/.env
+**/.env.*
+**/.netrc
+**/.npmrc
+**/.pypirc
+**/credentials
+**/credentials.*
+**/*credentials*
+**/*secret*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*_rsa
+**/*_dsa
+**/*_ecdsa
+**/*_ed25519
+**/id_rsa
+**/id_dsa
+**/id_ecdsa
+**/id_ed25519
+
+# Local logs, caches, and generated scratch artifacts.
+**/*.log
+**/*.tmp
+**/*.bak
+**/*.swp
+**/*.swo
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.venv/
+**/venv/
+**/node_modules/
+
+# Large packaged artifacts should be added deliberately if a skill really needs them.
+**/*.zip
+**/*.tar
+**/*.tar.gz
+**/*.tgz
+**/*.7z

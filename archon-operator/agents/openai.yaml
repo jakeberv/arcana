@@ -1,0 +1,4 @@
+interface:
+  display_name: "Archon"
+  short_description: "Offload compute and storage with Archon"
+  default_prompt: "Use $archon-operator to plan and run this task through Archon."
