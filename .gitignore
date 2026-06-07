@@ -4,6 +4,12 @@
 # Keep the repo rules themselves tracked.
 !.gitignore
 
+# Repo-level documentation.
+!README.md
+!AGENTS.md
+!specs/
+!specs/**
+
 # Authored skills.
 !archon-operator/
 !archon-operator/**
