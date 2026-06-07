@@ -1,4 +1,4 @@
 interface:
   display_name: "Thread Reaper"
   short_description: "Draft clean continuation prompts"
-  default_prompt: "Use $thread-reaper to create a paste-ready handoff prompt for this thread."
+  default_prompt: "Use $thread-reaper to prepare a handoff and ask whether to start a fresh Codex thread."

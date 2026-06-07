@@ -1,13 +1,26 @@
 ---
 name: thread-reaper
-description: "Generate high-quality, paste-ready handoff prompts for continuing a saturated, degraded, compacted, confusing, or stale Codex/chat thread in a fresh thread. Use when the user asks to create a handoff prompt, handoff this thread, make a prompt for a new chat, summarize everything to continue elsewhere, preserve context for the next Codex thread, or says the thread is saturated or losing context."
+description: "Generate high-quality handoff prompts for continuing a saturated, degraded, compacted, confusing, or stale Codex/chat thread, and visibly offer to start a fresh Codex thread only when running in Codex with thread-management tools available. Use when the user asks to create a handoff prompt, handoff this thread, make a prompt for a new chat, start/open/create a fresh Codex thread from the current context, summarize everything to continue elsewhere, preserve context for the next Codex thread, or says the thread is saturated or losing context."
 ---
 
 # Thread Reaper
 
 ## Overview
 
-Produce one concise but complete Markdown prompt that a user can paste into a new Codex or chat thread. Optimize for actionable continuity: recover what is knowable, mark what is inferred or missing, and give the next agent exact steps to resume safely.
+Produce one concise but complete Markdown prompt that can be pasted into a new Codex or chat thread. Make the continuation path visible: either return the prompt here, or create a fresh Codex thread with the prompt when the user chooses that path and the current Codex host exposes thread-management tools. Optimize for actionable continuity: recover what is knowable, mark what is inferred or missing, and give the next agent exact steps to resume safely.
+
+## Facing Behavior
+
+- If the user explicitly asks for only a paste-ready prompt, return the handoff prompt and do not ask to create a thread.
+- If running in Codex and thread-management tools are available, ambiguous triggers should ask one short question before final output: "Do you want me to start a fresh Codex thread with this handoff, or paste the handoff here?"
+- If the user explicitly asks to start/open/create a fresh Codex thread, prepare the handoff and create the thread only when those tools are available.
+- If not running in Codex, or if the active Codex surface does not expose thread-management tools, say that you cannot start a new Codex thread from this surface and return the paste-ready prompt.
+
+## Runtime Surface Check
+
+- Treat Codex thread creation as available only when host tools such as `create_thread` or `fork_thread` are present in the active toolset.
+- Do not infer availability from wording alone; a generic chat, API session, or non-Codex environment cannot create a Codex thread unless the host exposes a thread tool.
+- When availability is unclear, prefer the paste-ready prompt plus a brief note over promising automation.
 
 ## Workflow
 
@@ -24,6 +37,16 @@ Produce one concise but complete Markdown prompt that a user can paste into a ne
    - Reasonable inferences: likely conclusions from the facts. Label them as inferences.
    - Unknown or lost context: details that are unavailable because the thread is compacted, degraded, or not visible. State the gap plainly.
 5. Draft a single copy-pasteable handoff prompt for the next thread. Do not produce multiple alternative prompts unless the user explicitly asks.
+6. Choose the user-facing delivery path:
+   - Prompt-only request: return the fenced handoff prompt.
+   - Explicit fresh-thread request with Codex thread tools available: create the thread.
+   - Ambiguous request with Codex thread tools available: ask whether to create a fresh thread or paste the prompt here.
+   - No Codex thread tools available: return the prompt with a brief limitation note.
+7. When creating a fresh Codex thread, use host-provided thread tools when available:
+   - Prefer creating a clean new thread with the handoff prompt.
+   - Fork only when the user specifically asks to fork the current thread or preserve completed thread history.
+   - If the host requires a project, worktree, model, or environment choice that cannot be inferred safely, ask a short clarification before creating the thread.
+   - If thread tools are unavailable, report that limitation and return the paste-ready prompt.
 
 ## Safety And Privacy
 
@@ -33,6 +56,7 @@ Produce one concise but complete Markdown prompt that a user can paste into a ne
 - Do not fabricate missing details. If something was probably done but evidence is absent, mark it as an inference or unknown.
 - Do not claim files were modified, commands were run, tests passed, or servers started unless there is visible evidence.
 - Redact sensitive values found in files or terminal output. Mention that a secret-like value was redacted only if it matters for the handoff.
+- Create a new thread only when the user's request is explicit or the user confirms. Treat thread creation as a user-visible action, not as a hidden default output mode.
 
 ## Prompt Contents
 
@@ -59,6 +83,8 @@ Include the sections that matter for the task, using absolute paths when availab
 ## Output Format
 
 Respond in Markdown. Include a short lead-in if useful, then a clearly labeled fenced block containing the final handoff prompt. The fenced block should be the only copy-paste target.
+
+When a fresh thread was created with host tools, respond briefly with the new thread result and any host-required thread link or directive. Do not also paste the full handoff unless the user needs a manual fallback.
 
 Use this shape unless the task clearly calls for a tighter variant:
 
