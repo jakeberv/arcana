@@ -1,33 +1,123 @@
 # Arcana
 
-Arcana collects reusable Codex skills for managing remote compute, reviewing proposed edits, and handing work off to a fresh conversation.
+[![Arcana checks](https://github.com/jakeberv/arcana/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/jakeberv/arcana/actions/workflows/checks.yml)
 
-## Skills
+Arcana is a collection of independent Codex skills. **Pick one skill and paste its install prompt into Codex.** You can use it without maintaining a Git checkout.
 
-| Skill | What it does | What it needs |
-| --- | --- | --- |
-| [`archon-operator`](archon-operator/) | Choose hosts, offload jobs, check fleet health, and manage storage and recovery. | A configured Archon installation and SSH access to the target hosts. The skill prefers the `archon-codex` wrapper. |
-| [`interactive-checklist`](interactive-checklist/) | Choose edits or track tasks with a clickable checklist. | Inline checklists use `visualize`. Without inline display, open a local HTML checklist and report your selected numbers in chat. |
-| [`thread-reaper`](thread-reaper/) | Prepare a paste-ready handoff or start a fresh Codex thread when you request one. | Creating a thread requires thread-management tools in the current session. The handoff prompt works without them. |
+## Available skills
+
+### [Interactive Checklist](interactive-checklist/)
+
+Choose proposed edits or track tasks with a clickable checklist. Checking a box records a choice. Ask Codex to proceed when you're ready to apply selected edits.
+
+```text
+$skill-installer Install https://github.com/jakeberv/arcana/tree/main/interactive-checklist
+```
+
+Try `$interactive-checklist Turn these suggestions into a checklist so I can choose which edits to apply.`
+
+### [Thread Reaper](thread-reaper/)
+
+Carry decisions, open questions, and next steps into a fresh conversation. Get a paste-ready prompt or ask Codex to start a new thread.
+
+```text
+$skill-installer Install https://github.com/jakeberv/arcana/tree/main/thread-reaper
+```
+
+Try `$thread-reaper Write a handoff prompt with the decisions we made, remaining work, and checks to run.`
+
+### [Archon Operator](archon-operator/)
+
+Choose hosts, offload compute jobs, check fleet health, and manage storage and recovery through Archon.
+
+```text
+$skill-installer Install https://github.com/jakeberv/arcana/tree/main/archon-operator
+```
+
+Try `$archon-operator Check capacity on <host-alias> for this job. Show me a plan and wait before launching it.`
 
 ## Using These Skills
 
-Copy or sync the entire folder for each skill you want into one of the [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills).
+### Install an individual skill (recommended)
 
-- For all your projects, use `$HOME/.agents/skills/`.
-- For one project, use `.agents/skills/` at its repository root.
+Use one of the prompts above. The installer defaults to `${CODEX_HOME:-$HOME/.codex}/skills` and stops if the destination already exists. Check for existing installations first. Duplicate names can appear more than once in the skill picker.
 
-For example, a personal installation of Thread Reaper should contain `$HOME/.agents/skills/thread-reaper/SKILL.md` alongside its `agents/` directory. If Codex already discovers your skills under `${CODEX_HOME:-$HOME/.codex}/skills`, you can keep that setup. Installing a second copy can produce duplicate entries.
+For manual installation, copy the whole skill folder into a **new** directory such as `~/.agents/skills/thread-reaper/` or `.agents/skills/thread-reaper/` at a project root. Keep `SKILL.md` directly inside that folder. See [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills).
 
-In the Codex CLI or IDE extension, run `/skills` to check discovery or type `$` to select a skill. In ChatGPT, type `@` to select an available skill.
+On the next turn, use `/skills` or type `$` in the Codex CLI or IDE extension to check discovery. In ChatGPT, type `@` to select an available skill.
 
-### Example prompts
+### Install the entire collection
 
-- `$archon-operator Check capacity on <host-alias> for this job. Show me a plan and wait before launching it.`
-- `$interactive-checklist Turn these suggestions into a checklist so I can choose which edits to apply.`
-- `$thread-reaper Write a handoff prompt for a fresh thread. Include the decisions we made, remaining work, and checks to run.`
+To install all three skills without managing Git, paste this into Codex.
 
-In Interactive Checklist, checking a box records a choice. Ask Codex to apply your selections when you're ready.
+```text
+$skill-installer Install interactive-checklist, thread-reaper, and archon-operator from https://github.com/jakeberv/arcana on main. Check all three destinations first. Skip already installed skills and report which ones you skipped.
+```
+
+### Use an existing skills directory as a checkout (advanced)
+
+For maintainers who want to edit the same files Codex loads, the skills directory itself can be the Arcana checkout. Choose this **instead of** installing individual copies. The default-deny [ignore rules](.gitignore) keep unrelated local skills out of normal Git staging.
+
+The example below requires Git and Python 3 on macOS or Linux. Set `dest` to the skills directory your Codex installation uses. Pause other writes to that directory during setup. The script clones separately and checks every top-level name, including hidden files and broken symlinks. **Any collision stops setup before copying.** If you already have a checkout, use the update instructions below.
+
+```bash
+python3 - <<'PYTHON'
+import os, shutil, subprocess, tempfile
+from pathlib import Path
+
+dest = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "skills"
+if dest.is_symlink() or (dest.exists() and not dest.is_dir()):
+    raise SystemExit(f"Expected a regular directory at {dest}")
+dest.mkdir(parents=True, exist_ok=True)
+if subprocess.run(["git", "-C", str(dest), "rev-parse", "--git-dir"],
+                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+    raise SystemExit("Already inside a Git repository. Stopping.")
+
+with tempfile.TemporaryDirectory() as tmp:
+    source = Path(tmp) / "arcana"
+    subprocess.run(["git", "clone", "--branch", "main",
+                    "https://github.com/jakeberv/arcana.git", str(source)], check=True)
+    entries = sorted(source.iterdir(), key=lambda p: p.name == ".git")
+    conflicts = [p.name for p in entries if os.path.lexists(dest / p.name)]
+    if conflicts:
+        raise SystemExit("Existing names, nothing copied: " + ", ".join(conflicts))
+
+    backup = Path(tempfile.mkdtemp(prefix="skills-backup-", dir=dest.parent)) / "skills"
+    print("Backup:", backup)
+    shutil.copytree(dest, backup, symlinks=True)
+    for item in entries:
+        target = dest / item.name
+        if item.is_dir():
+            shutil.copytree(item, target, symlinks=True)
+        else:
+            with item.open("rb") as src, target.open("xb") as dst:
+                shutil.copyfileobj(src, dst)
+subprocess.run(["git", "-C", str(dest), "status", "--short", "--branch"], check=True)
+PYTHON
+```
+
+Keep the backup private. If copying fails or you need to roll back, pause Codex, rename the current skills directory to an unused name, and copy the backup back to the original location. Compare any later edits before discarding either copy. Avoid `git clean` and force checkouts in a live skills directory.
+
+## Updating skills
+
+- **Individual or collection installs** are snapshots. Ask Codex to download the latest version to a temporary folder, compare it with your installed copy, and show changes before applying them. Back up local edits first.
+- **Live checkout** users can run the following from the skills directory to preview incoming changes.
+
+```bash
+git status --short --branch
+git fetch origin
+git diff --name-status HEAD origin/main
+```
+
+On a clean `main` branch, check incoming paths against private files too. Git status normally hides ignored files. If anything overlaps, stop and reconcile it separately. Otherwise run `git merge --ff-only --no-overwrite-ignore origin/main`. For contributions, work on a branch, stage only intended paths, and follow [AGENTS.md](AGENTS.md).
+
+## Compatibility and dependencies
+
+| Skill | Requirements |
+| --- | --- |
+| Interactive Checklist | Inline display uses `visualize`. Otherwise open the local HTML checklist and report selected numbers in chat. |
+| Thread Reaper | Starting a thread requires thread-management tools in the current Codex session. A paste-ready handoff works without them. |
+| Archon Operator | Configure Archon and SSH access to the target hosts separately. The skill prefers the `archon-codex` wrapper. |
 
 ## Repository Layout
 
@@ -52,7 +142,7 @@ arcana/
     └── agents/openai.yaml
 ```
 
-## Maintenance
+## Maintenance and security
 
 [GitHub Actions](.github/workflows/checks.yml) checks every push and pull request. Run `ruby .github/check.rb` from the repository root after staging changes. It validates skill frontmatter, linked resources and interface metadata, then checks the tracked snapshot for ignored files, common credential patterns and personal paths. It does not scan commit history.
 
