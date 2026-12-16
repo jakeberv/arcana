@@ -33,6 +33,9 @@ In Interactive Checklist, checking a box records a choice. Ask Codex to apply yo
 
 ```text
 arcana/
+├── .github/
+│   ├── check.rb
+│   └── workflows/checks.yml
 ├── .gitignore
 ├── AGENTS.md
 ├── README.md
@@ -50,5 +53,7 @@ arcana/
 ```
 
 ## Maintenance
+
+[GitHub Actions](.github/workflows/checks.yml) checks every push and pull request. Run `ruby .github/check.rb` from the repository root after staging changes. It validates skill frontmatter, linked resources and interface metadata, then checks the tracked snapshot for ignored files, common credential patterns and personal paths. It does not scan commit history.
 
 See [AGENTS.md](AGENTS.md) for repository rules and skill package conventions. Before committing, [validate changed skills](AGENTS.md#validation) and [review staged files for sensitive information](AGENTS.md#pre-push-review).

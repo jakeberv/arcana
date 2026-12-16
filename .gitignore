@@ -8,6 +8,12 @@
 !README.md
 !AGENTS.md
 
+# Repository checks.
+!.github/
+!.github/check.rb
+!.github/workflows/
+!.github/workflows/checks.yml
+
 # Authored skills.
 !archon-operator/
 !archon-operator/**
