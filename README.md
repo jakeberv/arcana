@@ -36,10 +36,6 @@ arcana/
 ├── .gitignore
 ├── AGENTS.md
 ├── README.md
-├── specs/
-│   ├── repository-spec.md
-│   ├── security-spec.md
-│   └── skill-spec.md
 ├── archon-operator/
 │   ├── SKILL.md
 │   ├── agents/openai.yaml
@@ -53,12 +49,6 @@ arcana/
     └── agents/openai.yaml
 ```
 
-Each top-level skill folder is a Codex skill package. Repo-level docs and specs belong at the root or under `specs/`, not inside individual skill folders.
-
 ## Maintenance
 
-1. Review `git status --short` and keep the [allowlist](.gitignore) limited to authored skills and repository files.
-2. Validate each changed skill using the [repository instructions](AGENTS.md).
-3. Run the [pre-push checks](specs/security-spec.md#pre-push-review) on the staged files before committing.
-
-See the [repository spec](specs/repository-spec.md) for tracking rules and the [skill spec](specs/skill-spec.md) for package structure.
+See [AGENTS.md](AGENTS.md) for repository rules and skill package conventions. Before committing, [validate changed skills](AGENTS.md#validation) and [review staged files for sensitive information](AGENTS.md#pre-push-review).
