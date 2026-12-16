@@ -5,6 +5,7 @@ Arcana is a version-controlled collection of authored Codex skills. It keeps reu
 ## Skills
 
 - `archon-operator`: Operate the Archon SSH workstation orchestrator for remote compute, fleet health, storage, and recovery workflows.
+- [`interactive-checklist`](interactive-checklist/): Choose proposed edits or track tasks with a clickable checklist. Checking an item records a preference. Ask Codex to proceed when you're ready to apply selected edits.
 - `thread-reaper`: Generate paste-ready handoff prompts for continuing saturated or confusing Codex threads in a fresh thread.
 
 ## Repository Layout
@@ -21,6 +22,10 @@ arcana/
 │   ├── SKILL.md
 │   ├── agents/openai.yaml
 │   └── references/
+├── interactive-checklist/
+│   ├── SKILL.md
+│   ├── agents/openai.yaml
+│   └── assets/checklist.html
 └── thread-reaper/
     ├── SKILL.md
     └── agents/openai.yaml
@@ -37,6 +42,8 @@ ${CODEX_HOME:-$HOME/.codex}/skills
 ```
 
 To use a skill from this repo, copy or sync the relevant skill folder into that directory. Keep the copied folder shape unchanged: `SKILL.md` at the skill root, optional `agents/`, and optional `references/`, `scripts/`, or `assets/`.
+
+For example, try `$interactive-checklist Turn these suggestions into a checklist so I can choose which edits to apply.` The skill uses `visualize` for inline checklists and can offer a local HTML file when inline display is unavailable.
 
 ## Maintenance
 

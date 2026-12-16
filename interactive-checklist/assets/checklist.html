@@ -1,0 +1,92 @@
+<div id="checklist-example-01">
+  <style>
+    #checklist-example-01 header {padding-inline-end:90px;margin-bottom:12px}
+    #checklist-example-01 section {display:grid;gap:12px;margin-top:18px}
+    #checklist-example-01 .choice-line {display:grid;grid-template-columns:3ch minmax(0,1fr);gap:10px;align-items:baseline;overflow-wrap:anywhere}
+    #checklist-example-01 .choice-number {text-align:right}
+    #checklist-example-01 .choice-title {display:block;font-weight:500}
+    #checklist-example-01 .choice-copy {display:block;margin-top:2px;white-space:pre-wrap}
+  </style>
+  <header>
+    <h2></h2>
+    <div class="choice-count tabular-nums text-small text-muted" aria-live="polite"></div>
+  </header>
+  <div class="progress" role="progressbar" aria-valuemin="0" aria-valuenow="0"><div class="progress-bar" style="width:0%"></div></div>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById("checklist-example-01");
+  const spec={
+    "title":"Proposed edits",
+    "mode":"select",
+    "groups":[
+      {"title":"Wording","items":[
+        {"id":1,"label":"Opening","before":"at the present time","after":"now"},
+        {"id":2,"label":"Schedule","detail":"Remove the repeated lunch description."}
+      ]},
+      {"title":"Only if confirmed","items":[
+        {"id":3,"label":"Access · If all required activities are free","detail":"Add “No paid subscription is required.”"}
+      ]}
+    ]
+  };
+  const verb=spec.mode==="track"?"completed":"selected";
+  const entries=new Map();
+  const add=(parent,tag,cls,text)=>{
+    const el=document.createElement(tag);
+    if(cls) el.className=cls;
+    if(text!==undefined) el.textContent=text;
+    parent.append(el);
+    return el;
+  };
+  root.querySelector("h2").textContent=spec.title;
+  for(const group of spec.groups){
+    const section=add(root,"section");
+    add(section,"h3","",group.title);
+    for(const item of group.items){
+      if(!Number.isSafeInteger(item.id)||item.id<1||entries.has(item.id)||!item.label) throw Error("Check the item IDs and labels.");
+      const row=add(section,"div","choice-line");
+      add(row,"span","choice-number tabular-nums text-small text-muted",item.id);
+      const label=add(row,"label","form-check");
+      const input=add(label,"input","form-check-input");
+      input.type="checkbox";
+      const body=add(label,"span","form-check-label");
+      add(body,"span","choice-title",item.label);
+      if(item.before) add(body,"span","choice-copy text-muted text-small","“"+item.before+"”");
+      if(item.after) add(body,"span","choice-copy","→ “"+item.after+"”");
+      if(item.detail) add(body,"span","choice-copy",item.detail);
+      entries.set(item.id,input);
+    }
+  }
+  const meter=root.querySelector(".progress");
+  meter.setAttribute("aria-label","Items "+verb);
+  meter.setAttribute("aria-valuemax",String(entries.size));
+  function refresh(){
+    const ids=Array.from(entries.keys()).filter(id=>entries.get(id).checked);
+    root.querySelector(".choice-count").textContent=ids.length+" of "+entries.size+" "+verb;
+    meter.setAttribute("aria-valuenow",String(ids.length));
+    meter.querySelector(".progress-bar").style.width=100*ids.length/entries.size+"%";
+    return ids;
+  }
+  function restore(state){
+    const saved=state?.modelContent;
+    if(saved && saved.checklist!==root.id) return;
+    const checked=new Set(Array.isArray(saved?.checkedIds)?saved.checkedIds:[]);
+    for(const [id,box] of entries) box.checked=checked.has(id);
+    refresh();
+  }
+  refresh();
+  restore(window.openai?.widgetState);
+  window.addEventListener("openai:set_globals",event=>{
+    const globals=event.detail?.globals;
+    if(globals && "widgetState" in globals) restore(globals.widgetState);
+  });
+  root.addEventListener("change",()=>{
+    const checkedIds=refresh();
+    const modelContent={checklist:root.id,mode:spec.mode,checkedIds};
+    const selected=spec.groups.flatMap(g=>g.items.filter(item=>checkedIds.includes(item.id)));
+    const withChoices={...modelContent,selected};
+    const snapshot=new TextEncoder().encode(JSON.stringify(withChoices)).length<14500?withChoices:modelContent;
+    if(window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:snapshot,privateContent:null}).catch(()=>{});
+  });
+})();
+</script>

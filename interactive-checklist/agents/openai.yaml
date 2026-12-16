@@ -1,0 +1,4 @@
+interface:
+  display_name: "Interactive Checklist"
+  short_description: "Choose proposed changes with an interactive checklist"
+  default_prompt: "Use $interactive-checklist to turn these suggestions into a checklist I can click before deciding which edits to apply."

@@ -13,6 +13,8 @@
 # Authored skills.
 !archon-operator/
 !archon-operator/**
+!interactive-checklist/
+!interactive-checklist/**
 !thread-reaper/
 !thread-reaper/**
 
