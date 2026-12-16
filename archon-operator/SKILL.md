@@ -15,6 +15,8 @@ At the start of a session, resolve the command in this order:
 2. `$HOME/.local/bin/archon-codex`
 3. If no wrapper exists, ask the user for the local Archon checkout or install path, then run the underlying `archon` entrypoint with `ARCHON_TRANSPORT_PROFILE=codex`.
 
+Check that the selected entrypoint is executable. If neither route works, report the missing prerequisite and continue with planning only. For remote work, use existing inventory or `hosts list --json` to check target configuration when uncertain. If SSH access needs verification, use `hosts probe` within the approved scope. Report access failures without changing credentials or expanding the target list.
+
 If `archon-codex` is available, a persistent Codex approval rule can be useful for low-risk Archon invocations. Treat that as permission to use the Archon interface, not as blanket approval for destructive or privileged actions.
 
 ## Workflow

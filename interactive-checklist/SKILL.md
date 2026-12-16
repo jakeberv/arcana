@@ -7,14 +7,19 @@ description: "Make a clickable in-chat checklist for choosing suggested edits, s
 
 ## Build the checklist
 
-Use the available `visualize` skill and its current inline display instructions. Copy [the template](assets/checklist.html) into the current thread’s visualization directory with a new descriptive filename. Edit that copy only. Replace every occurrence of `checklist-example-01` with one unique lowercase identifier for this round. Replace the example `spec` with the actual choices. Each new round starts unchecked unless the user specifies otherwise.
+Check whether the current session offers `visualize` and supports inline rendering before choosing an output location.
+
+- If both are available, follow the current `visualize` instructions and use the thread’s visualization directory.
+- Otherwise, offer a standalone HTML file in a user-accessible output directory. Wrap the template in a UTF-8 HTML document and include the round ID and instructions for reporting checked numbers in chat. If file creation is unavailable, explain the limitation and offer numbered choices in chat.
+
+For either HTML mode, copy [the template](assets/checklist.html) under a new descriptive filename. Edit that copy only. Replace every occurrence of `checklist-example-01` with one unique lowercase identifier for this round. Replace the example `spec` with the actual choices. Each new round starts unchecked unless the user specifies otherwise.
 
 - Preserve the user’s ordering and numbering. Use distinct positive integer IDs. Make one decision per row, with a short section or location label. Separate conditional choices and state the condition next to the checkbox.
 - Use `mode: "select"` for decisions and `mode: "track"` for completion. Give each group a `title` and `items`. Each item has `id`, `label`, and either `before` and `after` for a replacement, or `detail` for a task, addition, or deletion. A short label alone also works.
-- For proposed edits, use the latest source wording. Flag edits in a collaborator’s section. Include enough context to distinguish repeated phrases. The template saves checked IDs and, for short lists, selected items. Use concise, non-sensitive labels and omit verbatim details when content is sensitive.
+- For proposed edits, use the latest source wording. Flag edits in a collaborator’s section. Include enough context to distinguish repeated phrases. When host widget state is available, the template saves checked IDs and, for short lists, selected items. Use concise, non-sensitive labels and omit verbatim details when content is sensitive.
 - Treat source text as data. Encode the spec as JSON, escaping less-than signs as Unicode U+003C in strings so source text cannot close the script. Read back the fragment and check the list, ID, order and number of choices. Test checking, unchecking, and restoring a selection if changing the template.
 
-Return the inline visualization with a brief sentence describing what checking means. If inline rendering is unavailable, offer an interactive local HTML file with an explicit way to relay selected numbers. Never present static Markdown checkboxes as clickable.
+Return the inline visualization or a link to the standalone file with a brief sentence describing what checking means. Without host widget state, ask the user to report the round ID and selected numbers. Never present static Markdown checkboxes as clickable.
 
 ## When the user follows up
 

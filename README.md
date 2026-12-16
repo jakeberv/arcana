@@ -14,6 +14,8 @@ Arcana is independently maintained and unaffiliated with OpenAI. See [licensing 
 
 Choose proposed edits or track tasks with a clickable checklist. Checking a box records a choice. Ask Codex to proceed when you're ready to apply selected edits.
 
+**Before installing** — Inline checklists need OpenAI Visualize and a host that renders them. In the [Codex CLI or IDE extension](https://learn.chatgpt.com/docs/visualizations), use a local HTML file in a browser and send the selected numbers back in chat.
+
 ```text
 $skill-installer Install https://github.com/jakeberv/arcana/tree/main/interactive-checklist
 ```
@@ -24,6 +26,8 @@ Try `$interactive-checklist Turn these suggestions into a checklist so I can cho
 
 Carry decisions, open questions, and next steps into a fresh conversation. Get a paste-ready prompt or ask Codex to start a new thread.
 
+**Before installing** — No external software is needed. The skill uses the context available in the current conversation. Starting a new thread requires Codex thread-management tools in that session.
+
 ```text
 $skill-installer Install https://github.com/jakeberv/arcana/tree/main/thread-reaper
 ```
@@ -33,6 +37,8 @@ Try `$thread-reaper Write a handoff prompt with the decisions we made, remaining
 ### [Archon Operator](archon-operator/)
 
 Choose hosts, offload compute jobs, check fleet health, and manage storage and recovery through Archon.
+
+**Before installing** — Install Archon separately. Remote operations require configured hosts and SSH access. The `archon-codex` wrapper is optional.
 
 ```text
 $skill-installer Install https://github.com/jakeberv/arcana/tree/main/archon-operator
@@ -117,11 +123,13 @@ On a clean `main` branch, check incoming paths against private files too. Git st
 
 ## Compatibility and dependencies
 
-| Skill | Requirements |
-| --- | --- |
-| Interactive Checklist | Inline display uses `visualize`. Otherwise open the local HTML checklist and report selected numbers in chat. |
-| Thread Reaper | Starting a thread requires thread-management tools in the current Codex session. A paste-ready handoff works without them. |
-| Archon Operator | Configure Archon and SSH access to the target hosts separately. The skill prefers the `archon-codex` wrapper. |
+Installing a skill adds its instructions and resources. It does not install external software or enable host features.
+
+| Skill | Required | Optional capability | Fallback |
+| --- | --- | --- | --- |
+| Interactive Checklist | Ability to create HTML files | `visualize` and inline rendering | Open the file in a JavaScript-enabled browser. Selections stay local until you report their numbers in chat. |
+| Thread Reaper | Conversation context or supplied notes | Codex thread creation | Paste the generated handoff into a new conversation. |
+| Archon Operator | Archon CLI, plus configured hosts and SSH access for remote work | `archon-codex` wrapper | Use the underlying `archon` command with `ARCHON_TRANSPORT_PROFILE=codex`. |
 
 ## Repository Layout
 
