@@ -1,17 +1,39 @@
 # Arcana
 
-Arcana is a version-controlled collection of authored Codex skills. It keeps reusable operator knowledge in plain skill folders while leaving Codex-managed system, plugin, cache, and local state out of Git.
+Arcana collects reusable Codex skills for managing remote compute, reviewing proposed edits, and handing work off to a fresh conversation.
 
 ## Skills
 
-- `archon-operator`: Operate the Archon SSH workstation orchestrator for remote compute, fleet health, storage, and recovery workflows.
-- [`interactive-checklist`](interactive-checklist/): Choose proposed edits or track tasks with a clickable checklist. Checking an item records a preference. Ask Codex to proceed when you're ready to apply selected edits.
-- `thread-reaper`: Generate paste-ready handoff prompts for continuing saturated or confusing Codex threads in a fresh thread.
+| Skill | What it does | What it needs |
+| --- | --- | --- |
+| [`archon-operator`](archon-operator/) | Choose hosts, offload jobs, check fleet health, and manage storage and recovery. | A configured Archon installation and SSH access to the target hosts. The skill prefers the `archon-codex` wrapper. |
+| [`interactive-checklist`](interactive-checklist/) | Choose edits or track tasks with a clickable checklist. | Inline checklists use `visualize`. Without inline display, open a local HTML checklist and report your selected numbers in chat. |
+| [`thread-reaper`](thread-reaper/) | Prepare a paste-ready handoff or start a fresh Codex thread when you request one. | Creating a thread requires thread-management tools in the current session. The handoff prompt works without them. |
+
+## Using These Skills
+
+Copy or sync the entire folder for each skill you want into one of the [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills).
+
+- For all your projects, use `$HOME/.agents/skills/`.
+- For one project, use `.agents/skills/` at its repository root.
+
+For example, a personal installation of Thread Reaper should contain `$HOME/.agents/skills/thread-reaper/SKILL.md` alongside its `agents/` directory. If Codex already discovers your skills under `${CODEX_HOME:-$HOME/.codex}/skills`, you can keep that setup. Installing a second copy can produce duplicate entries.
+
+In the Codex CLI or IDE extension, run `/skills` to check discovery or type `$` to select a skill. In ChatGPT, type `@` to select an available skill.
+
+### Example prompts
+
+- `$archon-operator Check capacity on <host-alias> for this job. Show me a plan and wait before launching it.`
+- `$interactive-checklist Turn these suggestions into a checklist so I can choose which edits to apply.`
+- `$thread-reaper Write a handoff prompt for a fresh thread. Include the decisions we made, remaining work, and checks to run.`
+
+In Interactive Checklist, checking a box records a choice. Ask Codex to apply your selections when you're ready.
 
 ## Repository Layout
 
 ```text
 arcana/
+├── .gitignore
 ├── AGENTS.md
 ├── README.md
 ├── specs/
@@ -33,25 +55,10 @@ arcana/
 
 Each top-level skill folder is a Codex skill package. Repo-level docs and specs belong at the root or under `specs/`, not inside individual skill folders.
 
-## Using These Skills
-
-Codex discovers skills from its configured skills directory, normally:
-
-```bash
-${CODEX_HOME:-$HOME/.codex}/skills
-```
-
-To use a skill from this repo, copy or sync the relevant skill folder into that directory. Keep the copied folder shape unchanged: `SKILL.md` at the skill root, optional `agents/`, and optional `references/`, `scripts/`, or `assets/`.
-
-For example, try `$interactive-checklist Turn these suggestions into a checklist so I can choose which edits to apply.` The skill uses `visualize` for inline checklists and can offer a local HTML file when inline display is unavailable.
-
 ## Maintenance
 
-Before committing changes:
+1. Review `git status --short` and keep the [allowlist](.gitignore) limited to authored skills and repository files.
+2. Validate each changed skill using the [repository instructions](AGENTS.md).
+3. Run the [pre-push checks](specs/security-spec.md#pre-push-review) on the staged files before committing.
 
-1. Check `git status --short`.
-2. Validate changed skills with the skill creator validator when available.
-3. Run a focused secret/privacy scan before pushing.
-4. Keep `.gitignore` whitelist-based so only authored skills and repo docs are tracked.
-
-See `specs/` for the operating rules behind those steps.
+See the [repository spec](specs/repository-spec.md) for tracking rules and the [skill spec](specs/skill-spec.md) for package structure.

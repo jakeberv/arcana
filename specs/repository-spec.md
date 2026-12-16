@@ -31,11 +31,7 @@ Avoid adding root-level build systems or package managers unless a real shared t
 
 ## Live Use
 
-The repo can be used as a source checkout. Codex sees skills after the skill folders are copied or synced to:
-
-```bash
-${CODEX_HOME:-$HOME/.codex}/skills
-```
+Keep each skill folder intact when copying or syncing it. Follow the [installation instructions](../README.md#using-these-skills) for personal and project locations. When a checkout doubles as a live skills directory, review only the files intended for publication. Local skills can share that directory and remain ignored.
 
 Do not require symlinks for normal operation. If symlinks are used locally, document that as a machine-local choice and do not make the repo depend on it.
 

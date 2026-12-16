@@ -42,13 +42,15 @@ Prefer structured arguments, stdin, or script files over interpolated shell stri
 
 ## Pre-Push Review
 
-Before pushing:
+Stage the intended files, then run these checks from the repository root before committing. Repeat before pushing if the contents change.
 
 ```bash
 git status --short
 git diff --check
 git diff --cached --check
-rg -n --hidden --glob '!**/.DS_Store' '(BEGIN .*PRIVATE KEY|OPENSSH PRIVATE KEY|Bearer[[:space:]]+|password[[:space:]]*[:=]|token[[:space:]]*[:=]|api[_-]?key[[:space:]]*[:=])' .
+git grep --cached -IlEi '([B]EGIN [^-]*PRIVATE KEY|[B]earer[[:space:]]+|password[[:space:]]*[:=]|token[[:space:]]*[:=]|api[_-]?key[[:space:]]*[:=])' --
 ```
+
+The scan checks tracked text in the Git index and prints only matching filenames. Review matches locally. For `git grep`, exit status 1 means no matches. Investigate any higher status as an error.
 
 Also scan for known local identifiers before publishing to a wider audience.
