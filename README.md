@@ -1,10 +1,12 @@
 # Arcana
 
 [![Arcana checks](https://github.com/jakeberv/arcana/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/jakeberv/arcana/actions/workflows/checks.yml)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
+[![3 skills](https://img.shields.io/badge/skills-3-teal)](#available-skills)
 
 Arcana is a collection of independent Codex skills. **Pick one skill and paste its install prompt into Codex.** You can use it without maintaining a Git checkout.
 
-Arcana is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). See [licensing and commercial inquiries](#license) before redistributing a skill or using it commercially.
+Arcana is independently maintained and unaffiliated with OpenAI. See [licensing and commercial inquiries](#license) before redistributing a skill or using it commercially.
 
 ## Available skills
 
@@ -133,17 +135,26 @@ arcana/
 ├── LICENSE
 ├── README.md
 ├── archon-operator/
+│   ├── LICENSE.txt
 │   ├── SKILL.md
 │   ├── agents/openai.yaml
 │   └── references/
 ├── interactive-checklist/
+│   ├── LICENSE.txt
 │   ├── SKILL.md
 │   ├── agents/openai.yaml
 │   └── assets/checklist.html
 └── thread-reaper/
+    ├── LICENSE.txt
     ├── SKILL.md
     └── agents/openai.yaml
 ```
+
+## Contributing
+
+Bug reports and focused pull requests are welcome. For a new skill or a major behavior change, [open an issue](https://github.com/jakeberv/arcana/issues/new) first to discuss the use case. In a pull request, describe what changed and how you tested it.
+
+Submit only material you have the right to share. By submitting a contribution, you agree to license it under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
 ## Maintenance and security
 
@@ -164,6 +175,6 @@ See [AGENTS.md](AGENTS.md) for repository rules and skill package conventions. B
 
 The [PolyForm Noncommercial License 1.0.0](LICENSE) covers Arcana’s skills, templates, documentation, and validation code. It permits noncommercial use and expressly allows use by certain organizations, including educational institutions and public research organizations, regardless of funding source.
 
-For commercial use outside those permissions, contact the [repository owner](https://github.com/jakeberv) for prior written permission.
+For commercial use outside those permissions, request written permission from the [repository owner](https://github.com/jakeberv) before proceeding. [Open a licensing inquiry](https://github.com/jakeberv/arcana/issues/new?title=Commercial%20licensing%20inquiry) with the skill name and a brief description of the proposed use. Keep confidential details out of the issue.
 
-If you share even one skill, include the [license text](LICENSE) or the [official license URL](https://polyformproject.org/licenses/noncommercial/1.0.0) and pass along any required notices.
+Each skill includes a `LICENSE.txt` with the [official license URL](https://polyformproject.org/licenses/noncommercial/1.0.0). When sharing a skill, keep that file with it or include the [full license](LICENSE). Pass along any required notices.
