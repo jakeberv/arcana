@@ -4,6 +4,8 @@
 
 Arcana is a collection of independent Codex skills. **Pick one skill and paste its install prompt into Codex.** You can use it without maintaining a Git checkout.
 
+Arcana is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). See [licensing and commercial inquiries](#license) before redistributing a skill or using it commercially.
+
 ## Available skills
 
 ### [Interactive Checklist](interactive-checklist/)
@@ -128,6 +130,7 @@ arcana/
 │   └── workflows/checks.yml
 ├── .gitignore
 ├── AGENTS.md
+├── LICENSE
 ├── README.md
 ├── archon-operator/
 │   ├── SKILL.md
@@ -156,3 +159,11 @@ gitleaks git --redact --ignore-gitleaks-allow --log-opts="--all --full-history" 
 ```
 
 See [AGENTS.md](AGENTS.md) for repository rules and skill package conventions. Before committing, [validate changed skills](AGENTS.md#validation) and [review staged files for sensitive information](AGENTS.md#pre-push-review).
+
+## License
+
+The [PolyForm Noncommercial License 1.0.0](LICENSE) covers Arcana’s skills, templates, documentation, and validation code. It permits noncommercial use and expressly allows use by certain organizations, including educational institutions and public research organizations, regardless of funding source.
+
+For commercial use outside those permissions, contact the [repository owner](https://github.com/jakeberv) for prior written permission.
+
+If you share even one skill, include the [license text](LICENSE) or the [official license URL](https://polyformproject.org/licenses/noncommercial/1.0.0) and pass along any required notices.

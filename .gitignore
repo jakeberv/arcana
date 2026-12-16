@@ -7,6 +7,7 @@
 # Repo-level documentation.
 !README.md
 !AGENTS.md
+!/LICENSE
 
 # Repository checks.
 !.github/
