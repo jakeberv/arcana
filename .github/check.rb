@@ -20,6 +20,15 @@ def problem(path, reason)
   @failed = true
 end
 
+# Check raw identities before mailmap substitution. Never log an email address.
+abort "Full history required for the email check" if git("rev-parse", "--is-shallow-repository").strip == "true"
+noreply = /\A(?:[a-z0-9+\[\]_-]+@users\.noreply\.github\.com|noreply@github\.com)\z/i
+git("log", "--all", "--format=%H%x00%ae%x00%ce").each_line do |line|
+  oid, author, committer = line.chomp.split("\0", -1)
+  problem(oid, "use a GitHub noreply author email") unless noreply.match?(author)
+  problem(oid, "use a GitHub noreply committer email") unless noreply.match?(committer)
+end
+
 files = git("ls-files", "-z").split("\0")
 git("ls-files", "-ci", "-z", "--exclude-from=.gitignore").split("\0").each do |path|
   problem(path, "tracked despite repository ignore rules")

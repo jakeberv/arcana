@@ -35,6 +35,8 @@ If the validator cannot run because a local dependency is missing, perform a fro
 
 ## Pre-Push Review
 
+Use a GitHub noreply address for both author and committer. Check the [contributor instructions](README.md#maintenance-and-security) before your first commit. Run `ruby .github/check.rb` after staging and again after committing. Run the documented Gitleaks scan before pushing. CI runs after upload and cannot prevent initial disclosure.
+
 Stage the intended files, then run these checks from the repository root before committing. Repeat before pushing if the contents change.
 
 ```bash

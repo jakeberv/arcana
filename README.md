@@ -144,6 +144,15 @@ arcana/
 
 ## Maintenance and security
 
-[GitHub Actions](.github/workflows/checks.yml) checks every push and pull request. Run `ruby .github/check.rb` from the repository root after staging changes. It validates skill frontmatter, linked resources and interface metadata, then checks the tracked snapshot for ignored files, common credential patterns and personal paths. It does not scan commit history.
+Before contributing, copy your GitHub noreply address from [GitHub email settings](https://github.com/settings/emails). Set it for this checkout with `git config --local user.email "<your-github-noreply-address>"`. Both author and committer must use GitHub noreply addresses. Changing this setting affects future commits only.
+
+[GitHub Actions](.github/workflows/checks.yml) checks pushes and pull requests. The Ruby check validates skill packages and scans staged files for ignored paths, common credential patterns and personal paths. It also checks author and committer addresses across all fetched refs. [Gitleaks](https://github.com/gitleaks/gitleaks) scans Git history for secrets, including changes that were later deleted.
+
+Use a full checkout. Run the Ruby check after staging, then run both commands after committing and before pushing. CI can flag a disclosure only after upload.
+
+```bash
+ruby .github/check.rb
+gitleaks git --redact --ignore-gitleaks-allow --log-opts="--all --full-history" .
+```
 
 See [AGENTS.md](AGENTS.md) for repository rules and skill package conventions. Before committing, [validate changed skills](AGENTS.md#validation) and [review staged files for sensitive information](AGENTS.md#pre-push-review).
